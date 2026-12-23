@@ -30,15 +30,9 @@ COLORS = {
     "muted": "#929aa8",
 }
 
-ENGINE_OPTIONS = (
-    ("blacklist", "Local blacklist"),
-    ("virustotal", "VirusTotal"),
-    ("magic_numbers", "File type / magic"),
-    ("entropy", "Entropy / packers"),
-    ("strings", "Strings"),
-    ("pe_analysis", "PE sections"),
-    ("ioc_extract", "IOC extraction"),
-)
+from modules.engine_registry import iter_engines
+
+ENGINE_OPTIONS = tuple((engine.name, engine.label) for engine in iter_engines())
 
 
 class Tooltip:
@@ -587,6 +581,11 @@ class CerberusApp(tk.Tk):
             "entropy": bool(self.settings.get("entropy", True)),
             "magic_numbers": bool(self.settings.get("magic_numbers", True)),
             "pe_analysis": bool(self.settings.get("pe_analysis", True)),
+            "deobfuscation": bool(self.settings.get("deobfuscation", True)),
+            "fuzzy": bool(self.settings.get("fuzzy", True)),
+            "zip": bool(self.settings.get("zip", True)),
+            "authenticode": bool(self.settings.get("authenticode", True)),
+            "yara": bool(self.settings.get("yara", True)),
             "gerar_report": True,
             "report_format": "json",
             "output_dir": self.settings.get("output_dir", "reports"),
@@ -807,6 +806,11 @@ class CerberusApp(tk.Tk):
                 "entropy": False,
                 "magic_numbers": True,
                 "pe_analysis": False,
+                "deobfuscation": False,
+                "fuzzy": False,
+                "zip": False,
+                "authenticode": False,
+                "yara": False,
             }
         else:
             presets = {key: True for key, _ in ENGINE_OPTIONS}
@@ -844,6 +848,11 @@ class CerberusApp(tk.Tk):
             "entropy": self.engine_vars["entropy"].get(),
             "magic_numbers": self.engine_vars["magic_numbers"].get(),
             "pe_analysis": self.engine_vars["pe_analysis"].get(),
+            "deobfuscation": self.engine_vars["deobfuscation"].get(),
+            "fuzzy": self.engine_vars["fuzzy"].get(),
+            "zip": self.engine_vars["zip"].get(),
+            "authenticode": self.engine_vars["authenticode"].get(),
+            "yara": self.engine_vars["yara"].get(),
             "gerar_report": True,
             "report_format": self.settings.get("report_format", "all"),
             "output_dir": self.settings.get("output_dir", "reports"),
@@ -881,6 +890,16 @@ class CerberusApp(tk.Tk):
             names.append("PE sections")
         if config["ioc_extract"]:
             names.append("IOC extraction")
+        if config["deobfuscation"]:
+            names.append("Deobfuscation (Base64/XOR)")
+        if config["fuzzy"]:
+            names.append("TLSH fuzzy similarity")
+        if config["zip"]:
+            names.append("Archive recursion (ZIP)")
+        if config["authenticode"]:
+            names.append("Authenticode (PE signatures)")
+        if config["yara"]:
+            names.append("YARA rules")
         if config["virustotal"]:
             names.append("VirusTotal")
         return names
